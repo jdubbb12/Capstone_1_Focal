@@ -8,6 +8,8 @@
 
 // necessary vue functions imported
 import { ref, onMounted, onBeforeUnmount } from 'vue'
+import {useAuthStore} from '../stores/auth-str'
+const authStore = useAuthStore()
 
 // imports api to talk to backend
 import api from '../services/focal-api'
@@ -100,85 +102,43 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="inspiration-feed-page">
-    <!-- Navigation bar -->
-    <div class="d-flex flex-row justify-content-start align-items-center gap-3 px-4" style="background: #F5F3EB;">
-      <RouterLink to="/feed" aria-label="FOCAL Home">
-        <img height="72" src="/assets/img/Focal%20Logo.png" width="96" />
+    <!-- Focal navbar -->
+    <nav class="focal-nav d-flex flex-row justify-content-start align-items-center gap-3 px-4">
+      <RouterLink :to="{ name: 'InspirationFeed' }" aria-label="FOCAL Home">
+        <img src="/assets/img/Focal%20Logo.png" width="96" height="72" alt="FOCAL logo" />
       </RouterLink>
 
-      <div class="input-group rounded-pill flex-grow-1" style="border-width: 0px; border-color: var(--bs-secondary);">
-        <input
-          class="rounded-pill form-control"
-          placeholder="Search..."
-          style="border-width: 4px; border-color: #a6b793; max-width: 700px;"
-          type="text"
-        />
-        <button class="btn btn-primary rounded-circle" style="background: #a6b793; border-width: 0px;" type="button">
-          <i class="fas fa-search"></i>
+      <div class="input-group rounded-pill flex-grow-1 search-group">
+        <input class="form-control rounded-pill" type="search" placeholder="Search..." aria-label="Search" />
+        <button class="btn rounded-circle search-button" type="button" aria-label="Search">
+          <i class="fas fa-search" aria-hidden="true"></i>
         </button>
       </div>
-
-      <!--Navigate to upload page-->
-      <RouterLink :to="{ name: 'Upload' }" class="btn btn-primary text-decoration-none"style="background: #465344; border-width: 0px;">
-        Upload
-      </RouterLink>
-      <RouterLink :to="{ name: 'InspirationFeed' }" class="text-decoration-none" style="color: var(--bs-secondary);">
-        Feed
-      </RouterLink>
-      <RouterLink :to="{ name: 'CreatorProfile' }" class="text-decoration-none" style="color: var(--bs-secondary);">
-        Profile
-      </RouterLink>
+      <!-- I reused the navbar components from the editprofile page, and for some reason the upload button didn't work, so i rewrote it here-->
+      <RouterLink :to="{ name: 'Upload' }" class="btn btn-primary text-decoration-none"style="background: #465344; border-width: 0px;">Upload</RouterLink>
+      <RouterLink :to="{ name: 'InspirationFeed' }" class="text-decoration-none nav-link-text">Feed</RouterLink>
+      <RouterLink :to="{ name: 'CreatorProfile' }" class="text-decoration-none nav-link-text">Profile</RouterLink>
 
       <div class="dropdown">
-        <button
-          class="btn dropdown-toggle text-nowrap d-inline-flex align-items-center gap-2"
-          type="button"
-          data-bs-toggle="dropdown"
-          aria-expanded="false"
-          style="color: var(--bs-secondary); border: none;"
-        >
-          <i class="far fa-user"></i>
-          @username
+        <button class="btn dropdown-toggle text-nowrap d-inline-flex align-items-center gap-2 nav-link-text" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="far fa-user" aria-hidden="true"></i>
+          @{{ authStore.username }}
         </button>
-
         <ul class="dropdown-menu dropdown-menu-end">
-          <li>
-            <RouterLink
-              class="dropdown-item"
-              :to="{ name: 'EditProfile' }"
-            >
-              Edit Profile
-            </RouterLink>
-          </li>
-
-          <li>
-            <RouterLink
-              class="dropdown-item"
-              :to="{ name: 'BoardManagement' }"
-            >
-              Saved Boards
-            </RouterLink>
-          </li>
-
-          <li>
-            <hr class="dropdown-divider" />
-          </li>
-
-          <li>
-            <button class="dropdown-item" type="button">
-              Log Out
-            </button>
-          </li>
+          <li><RouterLink class="dropdown-item" :to="{ name: 'EditProfile' }">Edit Profile</RouterLink></li>
+          <li><RouterLink class="dropdown-item" :to="{ name: 'BoardManagement' }">Saved Boards</RouterLink></li>
+          <li><hr class="dropdown-divider" /></li>
+          <li><button class="dropdown-item" type="button" @click="authStore.logout()">Log Out</button></li>
         </ul>
       </div>
-    </div>
+    </nav>
 
-    <!-- page title -->
+    <!-- Page title -->
     <h1 style="text-align: center; font-family: Adamina, serif; padding-top: 8px; padding-bottom: 5px; margin-bottom: 4px; font-size: 50px; margin-top: 16px;">
       Discover Inspiration
     </h1>
 
-    <!-- category filters -->
+    <!-- Category filters -->
     <div class="d-flex flex-row align-items-center flex-wrap" style="padding-top: 0px; padding-right: 16px; padding-bottom: 10px; padding-left: 16px;">
       <button class="btn" style="background: #465344; border-radius: 8px; font-size: 14px; padding-top: 5px; padding-bottom: 5px; padding-right: 15px; padding-left: 15px; border-top-width: 0px; color: var(--bs-light);" type="button">
         All
@@ -197,18 +157,18 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
-    <!-- artwork grid -->
+    <!-- Artwork grid -->
 <div class="container-fluid px-3 py-4">
   <div
     class="row gx-3 gy-4 row-cols-1 row-cols-md-2 row-cols-lg-4"
     style="margin-bottom: 0px; padding-top: 0px; margin-top: -36px;"
   >
-    <!-- loading message -->
+    <!-- Loading message -->
     <div v-if="isloading" class="col-12 text-center">
       <p>Loading artwork...</p>
     </div>
 
-    <!-- error message -->
+    <!-- Error message -->
     <div v-else-if="errorMessage" class="col-12 text-center">
       <p>{{ errorMessage }}</p>
     </div>
@@ -233,7 +193,7 @@ onBeforeUnmount(() => {
           class="card-body"
           style="background: #F5F3EB; border-radius: 24px; overflow: hidden; max-width: 400px;"
         >
-        <!-- title of artwork and favorite button -->
+        <!-- Artwork title and favorite button -->
           <div
             class="d-flex justify-content-between align-items-center px-2 py-1"
             style="background: #465344; color: var(--bs-light); margin-top: 8px; border-top-left-radius: 8px; border-top-right-radius: 8px;"
@@ -254,7 +214,7 @@ onBeforeUnmount(() => {
               ></i>
             </button>
           </div>
-          <!-- artwork image -->
+          <!-- Artwork image -->
           <RouterLink :to="{ name: 'TwoDView' }" class="d-block">
             <img
                 v-if="artwork.imageURL"
@@ -268,7 +228,7 @@ onBeforeUnmount(() => {
               </div>
           </RouterLink>
 
-          <!-- artwork description -->
+          <!-- Artwork description -->
           <p
             v-if="artwork.artwork_description"
             class="small px-2 pt-2 mb-0"
@@ -291,7 +251,35 @@ onBeforeUnmount(() => {
   min-height: 100vh;
   background: #a6b793;
 }
-</style>
 
+.focal-nav {
+  background: #f5f3eb;
+  min-height: 72px;
 }
+
+.search-group { min-width: 160px; }
+.search-group input { border: 4px solid #a6b793; max-width: 700px; }
+.search-button { background: #a6b793; color: #fff; border: 0; }
+
+.upload-button {
+  background: #465344;
+  color: white;
+  border: 0;
+}
+
+.upload-button:hover {
+  background: #354335;
+  color: white;
+}
+
+.nav-link-text { color: var(--bs-secondary); }
+.dropdown > .btn { border: none; }
+
+@media (max-width: 767px) {
+  .focal-nav {
+    flex-wrap: wrap;
+    padding-block: 10px;
+  }
+}
+
 </style>
