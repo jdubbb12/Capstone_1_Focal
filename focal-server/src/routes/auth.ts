@@ -12,12 +12,17 @@ import bcrypt from 'bcrypt';
 import jsonWT from 'jsonwebtoken';
 import { Pool } from 'pg';
 
-const router = Router();
-export const database = new Pool({ connectionString: process.env.DATABASE_URL }); // very temporary, in the future this should be its own script / middleware
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
     throw new Error("No JWT_SECRET detected!")
 }
+const DATABASE_URL = process.env.DATABASE_URL; // sorry lily, :(
+if (!DATABASE_URL) {
+    throw new Error("Database URL not detected!");
+}
+
+const router = Router();
+export const database = new Pool({ connectionString: DATABASE_URL }); // very temporary, in the future this should be its own script / middleware
 const DUPLICATE_ITEM_VIOLATION = '23505'
 
 router.post('/signup', async (req: Request, res: Response) => {
