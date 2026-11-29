@@ -415,4 +415,41 @@ router.patch("/artworks/:artworkID/visi", authToken, async (req: AuthRequest, re
     }
 })
 
+router.delete("/artworks/:artworkID", authToken, async (req: AuthRequest, res: Response) => {
+    const artworkID = Number(req.params.artworkID);
+    const userID = req.user?.userID;
+
+    if (!Number.isInteger(artworkID) || artworkID <= 0) {
+        return res.status(400).json({ error: "Invalid artwork ID." });
+    }
+
+    if (!userID) {
+        return res.status(401).json({ error: "Authentication required." });
+    }
+
+    try {
+        const result = await database.query(
+            `DELETE FROM artwork
+             WHERE artwork_id = $1 AND user_id = $2
+             RETURNING artwork_id`,
+            [artworkID, userID]
+        );
+
+        if (result.rows.length === 0) {
+            return res.status(404).json({
+                error: "Artwork not found or permission denied."
+            });
+        }
+
+        return res.status(200).json({
+            message: "Artwork deleted successfully."
+        });
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({
+            error: "Failed to delete artwork."
+        });
+    }
+});
+
 export default router;
