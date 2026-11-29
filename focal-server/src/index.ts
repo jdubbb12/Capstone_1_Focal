@@ -20,7 +20,11 @@ const PORT = process.env.PORT;
 
 // If we cant find PORT for whatever reason, we need to stop now and fix this, otherwise we will have uncaught exceptions later.
 if (PORT === undefined) {
-    throw new Error(`[ERROR}\tEnvironment file cannot be read! Please ensure the file exists or the server has proper permissions to read the file.`)
+    throw new Error(`[ERROR}\tPort cannot be read.`)
+}
+
+if (process.env.DATABASE_PORT === undefined) { // I've learned from my mistakes.
+    throw new Error("[ERROR]\tDatabase port cannot be read.");
 }
 
 // Using Express for request and response handling, CORS to interact with our frontend, JSON to store and transfer credentials, and the API pathway to authentication.

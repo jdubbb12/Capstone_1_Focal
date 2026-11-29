@@ -14,11 +14,11 @@ import { Pool } from 'pg';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
-    throw new Error("No JWT_SECRET detected!")
+    throw new Error("[ERROR]\tNo JWT_SECRET detected.")
 }
 const DATABASE_URL = process.env.DATABASE_URL; // sorry lily, :(
 if (!DATABASE_URL) {
-    throw new Error("Database URL not detected!");
+    throw new Error("[ERROR]\tDatabase URL not detected.");
 }
 
 const router = Router();
