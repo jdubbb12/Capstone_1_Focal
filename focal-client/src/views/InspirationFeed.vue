@@ -292,6 +292,3 @@ onBeforeUnmount(() => {
   background: #a6b793;
 }
 </style>
-
-}
-</style>
