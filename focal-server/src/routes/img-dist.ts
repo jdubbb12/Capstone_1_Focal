@@ -51,6 +51,24 @@ router.post("/artworks", authToken, upload.single("image"), fileValidation, asyn
     }
     const title = req.body.title;
     const desc = req.body.desc;
+
+    let tags: string[];
+
+    try {
+        const parsed = JSON.parse(req.body.tags || '[]');
+
+        if (!Array.isArray(parsed) ||
+            !parsed.every(tag => typeof tag === 'string') ||
+            new Set(parsed).size !== parsed.length) {
+            throw new Error('Invalid tags');
+        }
+
+        tags = parsed;
+    } catch {
+        await saferUnlink(req.file.path);
+        return res.status(400).json({ error: 'Invalid artwork tags.' });
+    }
+
     const imgPath = path.relative(process.cwd(), `${req.file.destination}/${req.file.filename}`).replace(/\\/g, "/");; // bit dirty, but if I don't do this, the paths wont work on Linux/MacOS
     const visibility = true; // nevermind, this is the default now. it's my party and i'll cry if i want to.
 
@@ -66,6 +84,28 @@ router.post("/artworks", authToken, upload.single("image"), fileValidation, asyn
         );
 
         const newArtwork = result.rows[0];
+
+        // Save the selected artwork tags
+        if (tags.length > 0) {
+            const interests = await client.query(
+                `SELECT interest_id, interest_name
+                 FROM interests
+                 WHERE interest_name = ANY($1::text[])`,
+                [tags]
+            );
+
+            if (interests.rows.length !== tags.length) {
+                throw new Error('One or more artwork tags are invalid.');
+            }
+
+            for (const interest of interests.rows) {
+                await client.query(
+                    `INSERT INTO artwork_interests (artwork_id, interest_id)
+                     VALUES ($1, $2)`,
+                    [newArtwork.artwork_id, interest.interest_id]
+                );
+            }
+        }
 
         await client.query("COMMIT");
 
@@ -201,10 +241,25 @@ router.get("/artworks/:artworkID", optionalAuthToken, async (req: AuthRequest, r
             });
         }
 
+        const tagsResult = await database.query(
+            `SELECT i.interest_name
+            FROM artwork_interests ai
+            JOIN interests i ON ai.interest_id = i.interest_id
+            WHERE ai.artwork_id = $1
+            ORDER BY i.interest_name`,
+            [artworkIDNum]
+        );
+
         return res.status(200).json({
             message: 'Retrieved artwork.',
-            artwork: art,
+            artwork: {
+                ...art,
+                artwork_interests: tagsResult.rows.map(
+                    row => row.interest_name
+                )
+            }
         });
+
     }
     catch (err: any) {
         res.status(500).json({

@@ -90,6 +90,7 @@ const deleteArtwork = async (artworkId: number) => {
   }
 };
 
+
 // Load saved information when the page opens
 onMounted(() => {
   loadProfile()
