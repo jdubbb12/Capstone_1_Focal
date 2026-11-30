@@ -7,7 +7,7 @@
 // Update URL routing on clicking images to not go to generic 2d annotation page
 
 // necessary vue functions imported
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import {useAuthStore} from '../stores/auth-str'
 const authStore = useAuthStore()
 
@@ -26,6 +26,31 @@ interface Artwork {
 
 // saves artwork items retrieved from database in an array, ref() is used to interface with vue elements so it can change on the fly without refreshing the page
 const artworkItems = ref<Artwork[]>([])
+
+// saves the selected category for filtering artwork
+const selectedCategory = ref('All')
+
+const categories = [
+  'All',
+  'Digital Art',
+  'Painting',
+  'Drawing',
+  'Crafts',
+  '3D Animation',
+  'Video'
+]
+
+// computed property to filter artwork based on selected category
+const filteredArtwork = computed(() => {
+  if (selectedCategory.value === 'All') {
+    return artworkItems.value
+  }
+
+  return artworkItems.value.filter(artwork =>
+    artwork.artwork_interests?.includes(selectedCategory.value)
+  )
+})
+
 // TODO: Add favorite saving function
 const favorites = ref<Record<number, boolean>>({})
 const isloading = ref(false)
@@ -141,18 +166,13 @@ onBeforeUnmount(() => {
     <!-- Category filters -->
     <div class="d-flex flex-row align-items-center flex-wrap gap-2 px-3 pb-3">
       <button
-        v-for="category in [
-          'All',
-          'Digital Art',
-          'Painting',
-          'Drawing',
-          'Crafts',
-          '3D Animation',
-          'Video'
-        ]"
+        v-for="category in categories"
         :key="category"
         type="button"
         class="btn feed-filter"
+        :class="{ active: selectedCategory === category }"
+        :aria-pressed="selectedCategory === category"
+        @click="selectedCategory = category"
       >
         {{ category }}
       </button>
@@ -175,14 +195,14 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- if no artwork is returned for a card, display no artwork -->
-        <div v-else-if="artworkItems.length === 0" class="col-12 text-center">
-          <p>No artwork is currently available.</p>
+        <div v-else-if="filteredArtwork.length === 0" class="col-12 text-center">
+          <p>No artwork for this interest.</p>
         </div>
 
         <!-- loads artwork cards -->
         <div
           v-else
-          v-for="artwork in artworkItems"
+          v-for="artwork in filteredArtwork"
           :key="artwork.artwork_id"
           class="col"
         >
@@ -381,12 +401,13 @@ onBeforeUnmount(() => {
 .feed-filter {
   background: transparent;
   color: #303830;
+  border: none;
   border-radius: 8px;
   font-size: 14px;
-  padding: 5px 15px;
+  padding: 6px 16px;
 }
 
-.feed-filter:first-child {
+.feed-filter.active {
   background: #465344;
   color: white;
 }
@@ -395,5 +416,6 @@ onBeforeUnmount(() => {
   background: #465344;
   color: white;
 }
+
 
 </style>
