@@ -173,7 +173,7 @@ onMounted(() => {
 
               <!-- Clickable artwork image -->
               <RouterLink
-                :to="{ name: 'TwoDView' }"
+                :to="{ name: 'TwoDView', params: { id: artwork.artwork_id } }"
                 class="text-decoration-none d-block"
               >
                 <img

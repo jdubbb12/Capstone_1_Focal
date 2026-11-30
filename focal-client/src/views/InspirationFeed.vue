@@ -221,7 +221,7 @@ onBeforeUnmount(() => {
             </h5>
 
             <!-- Artwork image -->
-            <RouterLink :to="{ name: 'TwoDView' }" class="d-block">
+            <RouterLink :to="{ name: 'TwoDView', params: { id: artwork.artwork_id } }" class="d-block">
               <img
                 v-if="artwork.imageURL"
                 :src="artwork.imageURL"
