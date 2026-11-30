@@ -1,6 +1,51 @@
 <script setup>
 import MainLayout from '../layouts/MainLayout.vue'
 import { computed, ref, nextTick } from 'vue'
+import { useRoute } from 'vue-router'
+import { watch } from 'vue'
+import api from '../services/focal-api'
+
+
+const route = useRoute()
+
+const artworkImage = ref('')
+const artworkTitle = ref('')
+const artworkError = ref('')
+
+async function loadArtwork() {
+  const artworkId = Number(route.params.id)
+
+  if (!Number.isInteger(artworkId) || artworkId <= 0) {
+    artworkError.value = 'Invalid artwork ID.'
+    return
+  }
+
+  artworkImage.value = ''
+  artworkError.value = ''
+
+  try {
+    const response = await api.get(`/dist/artworks/${artworkId}`)
+
+    artworkTitle.value = response.data.artwork.artwork_title
+
+    const imageResponse = await api.get(
+      `/dist/artworks/${artworkId}/img`,
+      { responseType: 'blob' }
+    )
+
+    artworkImage.value = URL.createObjectURL(imageResponse.data)
+  } catch (error) {
+    console.error('Failed to load artwork:', error)
+    artworkError.value = 'Could not load the selected artwork.'
+  }
+}
+
+watch(
+  () => route.params.id,
+  loadArtwork,
+  { immediate: true }
+)
+
 
 // color palette
 const PALETTE = [
@@ -171,6 +216,18 @@ function handleStatusToggle(id) {
             title="Click anywhere to drop a spatial pin"
             @click="handleCanvasClick"  
           >
+            <!-- Selected Artwork Image -->
+            <img
+              v-if="artworkImage"
+              :src="artworkImage"
+              :alt="artworkTitle"
+              class="artwork-display"
+              draggable="false"
+            />
+
+            <p v-if="artworkError" class="text-danger">
+              {{ artworkError }}
+            </p>
             <!-- Spatial Annotation Pins -->
             <div
               v-for="item in filteredAnnotations"
@@ -418,6 +475,16 @@ function handleStatusToggle(id) {
   overflow: hidden;
   cursor: crosshair;
   border: 1px solid #b5b7b0;
+  border-radius: 12px;
+}
+
+.artwork-display {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+  pointer-events: none;
 }
 
 .wireframe-x {

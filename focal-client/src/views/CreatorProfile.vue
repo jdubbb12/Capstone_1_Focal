@@ -71,6 +71,25 @@ const loadArtwork = async () => {
   }
 }
 
+const deleteArtwork = async (artworkId: number) => {
+  const confirmed = window.confirm(
+    "Are you sure you want to delete this artwork? This cannot be undone."
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await api.delete(`/dist/artworks/${artworkId}`);
+
+    uploadedArtwork.value = uploadedArtwork.value.filter(
+      artwork => artwork.artwork_id !== artworkId
+    );
+  } catch (err) {
+    console.error("Failed to delete artwork:", err);
+    alert("Unable to delete artwork.");
+  }
+};
+
 
 // Load saved information when the page opens
 onMounted(() => {
@@ -154,7 +173,7 @@ onMounted(() => {
 
               <!-- Clickable artwork image -->
               <RouterLink
-                :to="{ name: 'TwoDView' }"
+                :to="{ name: 'TwoDView', params: { id: artwork.artwork_id } }"
                 class="text-decoration-none d-block"
               >
                 <img
@@ -187,6 +206,14 @@ onMounted(() => {
                       >
                         View Artwork
                       </RouterLink>
+
+                      <button
+                        type="button"
+                        class="dropdown-item text-danger"
+                        @click="deleteArtwork(artwork.artwork_id)"
+                      >
+                        Delete Artwork
+                      </button>
                     </li>
                   </ul>
                 </div>

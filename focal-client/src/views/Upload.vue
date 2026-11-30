@@ -10,6 +10,8 @@ const router = useRouter()
 const title = ref('')
 const description = ref('')
 const visibility = ref('public')
+const availableTags = ['Digital Art', 'Drawing', 'Painting', 'Crafts', '3D Animation', 'Video']
+const selectedTags = ref<string[]>([])
 const file = ref<File | null>(null)
 const preview = ref('')
 const kind = ref('')
@@ -89,6 +91,7 @@ async function upload() {
   form.append('desc', description.value)
   form.append('is_visible', String(visibility.value === 'public'))
   form.append('userID', String(authStore.user.id))
+  form.append('tags', JSON.stringify(selectedTags.value))
 
   try { 
     const response = await api.post('/dist/artworks', form, {
@@ -143,34 +146,68 @@ onBeforeUnmount(() => {
             <h1>Upload Artwork</h1>
             <form novalidate :aria-busy="busy" @submit.prevent="upload">
                 <fieldset :disabled="busy">
-                <div class="mb-3">
-                    <label for="artwork-title" class="form-label">Title</label>
-                    <input id="artwork-title" v-model="title" class="form-control" maxlength="75" required />
-                    <small>{{ title.length }}/75 characters</small>
-                </div>
-                <div class="mb-3">
-                    <label for="artwork-description" class="form-label">Description (optional)</label>
-                    <textarea id="artwork-description" v-model="description" class="form-control" rows="4" maxlength="500"></textarea>
-                    <small>{{ description.length }}/500 characters</small>
-                </div>
-                <div class="mb-3">
-                    <label for="artwork-file" class="form-label">Artwork File</label>
-                    <input id="artwork-file" type="file" class="form-control" accept=".png,.jpg,.jpeg,.webp,.mp4,.webm,.glb" aria-describedby="file-help" required @change="selectFile" />
-                    <p id="file-help" class="small mt-2">PNG, JPG, WebP: up to 10 MiB. MP4, WebM, GLB: up to 50 MiB.</p>
-                </div>
-                <div v-if="preview" class="preview mb-3">
-                    <img v-if="kind === 'image'" :src="preview" alt="Artwork preview" />
-                    <video v-else :src="preview" controls preload="metadata" aria-label="Artwork preview"></video>
-                </div>
-                <p v-if="kind === 'model' && file && !error">GLB selected: {{ file.name }} — download preview only.</p>
-                <div class="mb-3">
-                    <label for="artwork-visibility" class="form-label">Visibility</label>
-                    <select id="artwork-visibility" v-model="visibility" class="form-select">
-                    <option value="public">Public</option>
-                    <option value="private">Private</option>
-                    </select>
-                    <small>Private artwork is only visible to you.</small>
-                </div>
+                
+                  <div class="mb-3">
+                      <label for="artwork-file" class="form-label">Artwork File</label>
+                      <input id="artwork-file" type="file" class="form-control" accept=".png,.jpg,.jpeg,.webp,.mp4,.webm,.glb" aria-describedby="file-help" required @change="selectFile" />
+                      <small>PNG, JPG, WebP: up to 10 MiB. MP4, WebM, GLB: up to 50 MiB.</small>
+                  </div>
+
+                  <div class="mb-3">
+                      <label for="artwork-title" class="form-label">Title</label>
+                      <input id="artwork-title" v-model="title" class="form-control" maxlength="75" required />
+                      <small>{{ title.length }}/75 characters</small>
+                  </div>
+
+                  <div class="mb-3">
+                      <label for="artwork-description" class="form-label">Description (optional)</label>
+                      <textarea id="artwork-description" v-model="description" class="form-control" rows="4" maxlength="500"></textarea>
+                      <small>{{ description.length }}/500 characters</small>
+                  </div>
+                  
+                  <div class="mb-3">
+                      <label class="form-label">Artwork Tags</label>
+
+                      <div class="d-flex flex-wrap justify-content-center gap-3">
+                          <div
+                              v-for="tag in availableTags"
+                              :key="tag"
+                              class="form-check"
+                          >
+                              <input
+                                  :id="`tag-${tag}`"
+                                  v-model="selectedTags"
+                                  class="form-check-input"
+                                  type="checkbox"
+                                  :value="tag"
+                              />
+
+                              <label
+                                  class="form-check-label"
+                                  :for="`tag-${tag}`"
+                              >
+                                  {{ tag }}
+                              </label>
+                          </div>
+                      </div>
+                      <small>Select the tags that describe your artwork.</small>
+                  </div>
+
+                  <div v-if="preview" class="preview mb-3">
+                      <img v-if="kind === 'image'" :src="preview" alt="Artwork preview" />
+                      <video v-else :src="preview" controls preload="metadata" aria-label="Artwork preview"></video>
+                  </div>
+
+                  <p v-if="kind === 'model' && file && !error">GLB selected: {{ file.name }} — download preview only.</p>
+                  <div class="mb-3">
+                      <label for="artwork-visibility" class="form-label">Visibility</label>
+                      <select id="artwork-visibility" v-model="visibility" class="form-select">
+                      <option value="public">Public</option>
+                      <option value="private">Private</option>
+                      </select>
+                      <small>Private artwork is only visible to you.</small>
+                  </div>
+
                 </fieldset>
                 <p v-if="error" role="alert" class="alert alert-danger">{{ error }}</p>
                 <div v-if="busy" class="mb-3" role="status">
@@ -212,4 +249,19 @@ h1 { font-family: Georgia, serif; }
 .preview img, .preview video { display: block; width: 100%; max-height: 360px; object-fit: contain; border-radius: 16px; }
 small { color: #5e685a; }
 progress { max-width: 100%; }
+
+.form-check-input:checked {
+    background-color: #465344;
+    border-color: #465344;
+}
+
+.form-check-input:focus {
+    border-color: #a6b793;
+    box-shadow: 0 0 0 0.2rem rgba(166, 183, 147, 0.25);
+}
+
+.form-label {
+    font-weight: bold;
+}
+
 </style>

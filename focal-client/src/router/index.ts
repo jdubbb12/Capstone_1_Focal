@@ -48,7 +48,7 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
-      path: '/2d',
+      path: '/2d/:id',
       name: 'TwoDView',
       component: TwoDView,
       meta: { requiresAuth: true }

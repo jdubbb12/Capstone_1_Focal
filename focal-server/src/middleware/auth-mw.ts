@@ -49,7 +49,7 @@ export const optionalAuthToken = (req: AuthRequest, res: Response, next: NextFun
         ? authHeader.split(" ")[1]
         : undefined;
     if (!token) {
-        return res.status(401).json({ error: "Invalid token provided." })
+        return next();
     }
 
     try {
