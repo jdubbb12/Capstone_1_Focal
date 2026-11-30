@@ -52,7 +52,6 @@ const loadProfile = async () => {
   }
 }
 
-
 const loadArtwork = async () => {
   try {
     const profileResponse = await api.get('/profile')
@@ -202,7 +201,7 @@ onMounted(() => {
                     <li>
                       <RouterLink
                         class="dropdown-item"
-                        :to="{ name: 'TwoDView' }"
+                        :to="{ name: 'TwoDView', params: { id: artwork.artwork_id } }"
                       >
                         View Artwork
                       </RouterLink>
