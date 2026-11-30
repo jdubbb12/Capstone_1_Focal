@@ -330,7 +330,7 @@ router.get('/picture/:userID', async (req: Request, res: Response) => {
       });
     }
 
-    const imageRoot = path.resolve(process.cwd(), 'uploads/img');
+    const imageRoot = path.resolve(process.cwd(), 'uploads/tmp');
     const imagePath = path.resolve(
       process.cwd(),
       result.rows[0].profile_picture
